@@ -140,6 +140,7 @@ export default function ChatContainer({
           message={message}
           submit={handleSubmit}
           onChange={handleMessageChange}
+          setMessage={setMessage}
           inputDisabled={loadingResponse}
           buttonDisabled={loadingResponse}
         />

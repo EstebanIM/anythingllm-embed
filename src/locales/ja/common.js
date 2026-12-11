@@ -12,12 +12,6 @@ const TRANSLATIONS = {
     "open-chat": null,
     "built-by": null,
     greeting: null,
-    "dictation-start": null,
-    "dictation-stop": null,
-    "dictation-listening": null,
-    "dictation-denied": null,
-    "dictation-no-mic": null,
-    "dictation-failed": null,
   },
 };
 

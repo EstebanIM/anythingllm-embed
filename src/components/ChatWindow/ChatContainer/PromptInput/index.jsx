@@ -1,96 +1,35 @@
 import { LoaderCircle, ArrowUp } from "lucide-react";
-import React, {
-  useState,
-  useRef,
-  useEffect,
-  useLayoutEffect,
-  useCallback,
-} from "react";
+import React, { useState, useRef, useEffect, useLayoutEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { embedderSettings } from "@/main";
 import { readableTextColor } from "@/utils/color";
 import { normalizeCssColor } from "@/utils/cssColor";
 import { fieldRadiusClass, isSingleLine } from "@/utils/bubbleShape";
-import useDictation from "@/hooks/useDictation";
-import MicButton from "./MicButton";
-
-const DICTATION_ERROR_MS = 6000;
-
-// Prefer the browser's regional tag (es-CL) when it matches the widget's
-// language, since recognition is more accurate with the region.
-function dictationLanguage(uiLanguage) {
-  const browser = window?.navigator?.language;
-  if (browser && (!uiLanguage || browser.toLowerCase().startsWith(uiLanguage)))
-    return browser;
-  return uiLanguage || browser || "en-US";
-}
 
 export default function PromptInput({
   settings,
   message,
   submit,
   onChange,
-  setMessage,
   inputDisabled,
   buttonDisabled,
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const formRef = useRef(null);
   const textareaRef = useRef(null);
   const [_, setFocused] = useState(false);
   const [singleLine, setSingleLine] = useState(true);
-  const messageRef = useRef(message);
-  messageRef.current = message;
-
-  const getMessage = useCallback(() => messageRef.current || "", []);
-  const dictation = useDictation({
-    getText: getMessage,
-    setText: setMessage,
-    language: dictationLanguage(i18n.resolvedLanguage),
-  });
-  const { listening, abort: abortDictation, error: dictationError } = dictation;
 
   useEffect(() => {
-    if (inputDisabled) abortDictation();
     if (!inputDisabled && textareaRef.current) {
       textareaRef.current.focus();
     }
     resetTextAreaHeight();
   }, [inputDisabled]);
 
-  // When dictation ends, hand the field back so Enter sends the message.
-  // Skipped on touch screens, where focusing would pop up the keyboard.
-  const wasListening = useRef(false);
-  useEffect(() => {
-    if (
-      wasListening.current &&
-      !listening &&
-      window.matchMedia?.("(pointer: fine)").matches
-    ) {
-      const element = textareaRef.current;
-      element?.focus();
-      element?.setSelectionRange(element.value.length, element.value.length);
-    }
-    wasListening.current = listening;
-  }, [listening]);
-
-  useEffect(() => {
-    if (!dictationError) return;
-    const timer = setTimeout(dictation.clearError, DICTATION_ERROR_MS);
-    return () => clearTimeout(timer);
-  }, [dictationError]);
-
   const handleSubmit = (e) => {
-    abortDictation();
     setFocused(false);
     submit(e);
-  };
-
-  // Typing takes over from dictation: otherwise the next phrase would
-  // overwrite what was just typed.
-  const handleChange = (e) => {
-    if (listening) abortDictation();
-    onChange(e);
   };
 
   const resetTextAreaHeight = () => {
@@ -107,7 +46,6 @@ export default function PromptInput({
           event.preventDefault();
           return;
         }
-        abortDictation();
         submit(event);
       }
     }
@@ -155,28 +93,16 @@ export default function PromptInput({
             ref={textareaRef}
             rows={1}
             onKeyDown={captureEnter}
-            onChange={handleChange}
+            onChange={onChange}
             required={true}
             disabled={inputDisabled}
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
             value={message}
             className="allm-box-border allm-font-[family-name:inherit] allm-border-none allm-cursor-text allm-max-h-[100px] allm-text-[14px] allm-leading-5 allm-py-[6px] allm-px-0 allm-m-0 allm-w-full allm-text-[#1B2A41] allm-bg-transparent placeholder:allm-text-[#5F6368] allm-resize-none active:allm-outline-none focus:allm-outline-none allm-flex-grow"
-            placeholder={
-              listening
-                ? t("chat.dictation-listening")
-                : settings.sendMessageText || t("chat.send-message")
-            }
+            placeholder={settings.sendMessageText || t("chat.send-message")}
             id="message-input"
           />
-          {dictation.supported && (
-            <MicButton
-              listening={listening}
-              disabled={inputDisabled}
-              onStart={dictation.start}
-              onStop={dictation.stop}
-            />
-          )}
           <button
             ref={formRef}
             type="submit"
@@ -194,16 +120,6 @@ export default function PromptInput({
             <span className="allm-sr-only">Send message</span>
           </button>
         </div>
-        {/* Always rendered so screen readers announce changes. */}
-        <p
-          role="status"
-          aria-live="polite"
-          className={`allm-m-0 allm-font-[family-name:inherit] allm-text-[12px] allm-leading-4 allm-text-[#C5221F] ${
-            dictationError ? "allm-mt-2 allm-px-1" : "allm-sr-only"
-          }`}
-        >
-          {dictationError ? t(`chat.dictation-${dictationError}`) : ""}
-        </p>
         {/* Credit line, separated by a middle dot (·). */}
         <p className="allm-m-0 allm-mt-2 allm-flex allm-items-center allm-justify-center allm-gap-x-[6px] allm-font-[family-name:inherit] allm-text-[11px] allm-leading-4 allm-text-[#5F6368]">
           <span>IASMAR</span>

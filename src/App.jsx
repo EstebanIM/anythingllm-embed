@@ -61,8 +61,10 @@ export default function App() {
         <Head />
         <div
           id="anything-llm-embed-chat-container"
-          className={`allm-fixed allm-inset-0 allm-z-50 ${isChatOpen ? "allm-block" : "allm-hidden"}`}
+          className={`allm-fixed allm-inset-0 allm-z-50 allm-pointer-events-none ${isChatOpen ? "allm-block" : "allm-hidden"}`}
         >
+          {/* The full-screen layer only positions the window: clicks pass
+              through it so the host page stays usable with the chat open. */}
           <div
             style={{
               // Never larger than the screen minus 16px margins, so the
@@ -75,7 +77,7 @@ export default function App() {
               // The open animation grows from the launcher's corner.
               transformOrigin: position.replace("-", " "),
             }}
-            className={`allm-h-full allm-w-full allm-bg-white allm-fixed allm-bottom-0 allm-right-0 allm-mb-4 allm-md:mr-4 allm-rounded-2xl allm-overflow-hidden allm-border allm-border-solid allm-border-[#E3E5E8] allm-shadow-[0_8px_24px_rgba(8,36,63,0.12)] allm-flex allm-flex-col ${positionClasses[position]} ${closing ? "allm-chat-exit" : isChatOpen ? "allm-chat-enter" : ""}`}
+            className={`allm-pointer-events-auto allm-h-full allm-w-full allm-bg-white allm-fixed allm-bottom-0 allm-right-0 allm-mb-4 allm-md:mr-4 allm-rounded-2xl allm-overflow-hidden allm-border allm-border-solid allm-border-[#E3E5E8] allm-shadow-[0_8px_24px_rgba(8,36,63,0.12)] allm-flex allm-flex-col ${positionClasses[position]} ${closing ? "allm-chat-exit" : isChatOpen ? "allm-chat-enter" : ""}`}
             id="anything-llm-chat"
           >
             {isChatOpen && (

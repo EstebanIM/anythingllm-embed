@@ -57,3 +57,10 @@ Dirección: `C:\Portal GC\docs\design-system.md`. Antislop en modo "durante". Le
 - Cabecera: el menú ⋮ se reemplaza por un botón de reset (icono `rotate-ccw`) junto a la ×. Hover y foco: reset con `#E8F0FE` e icono `#1A73E8`; × con el rojo de «Cerrar sesión» del Portal (`#FEF2F2` / `#DC2626`). Se retiran el ID de sesión (también de la vista de carga) y el correo de soporte, que solo vivían en ese menú.
 - Crédito: separador `·` (punto medio). Saludo: el widget respeta los saltos de línea de `data-greeting`; el Portal manda "Respondo con lo que {nombre}⏎ha compartido de su experiencia.⏎¿Por dónde comenzamos?" con espacios duros (`\u00A0`) dentro del nombre, así el nombre completo nunca se parte y queda en la primera línea mientras quepa (hasta unas tres palabras).
 - Saludo genérico por defecto del widget (i18n `chat.greeting`): "Respondo con lo que el experto ha compartido de su experiencia.⏎¿Por dónde comenzamos?". El nombre ya está en la cabecera. Un `data-greeting` del host sigue teniendo prioridad, así que el Portal GC debe dejar de mandarlo.
+
+## Ajuste del 2026-12-11 (pedido del usuario)
+
+- Saludo por defecto: una pregunta abierta a quien lee, con su nombre de pila, elegida al azar cada vez que se abre el chat: "¿Qué quieres aprender hoy, {nombre}?", "¿Por dónde comenzamos hoy, {nombre}?", "¿Qué te gustaría preguntar, {nombre}?", "¿Qué tienes en mente, {nombre}?" y "¿Qué te trae por aquí hoy, {nombre}?". Va como titular (20 px, peso 500, navy `#1B2A41` de la cabecera).
+- Debajo, en 12 px (alto de línea 16 px) gris `#5F6368`, un aviso: "Recuerda, la IA puede cometer errores. Verifica siempre la información con un experto del área."
+- El nombre llega en `data-user-name` (nombre completo; se muestra la primera palabra, hasta 30 caracteres). Solo se usa en el navegador: no es `data-username`, que AnythingLLM guarda en el registro de chats. Sin nombre, las mismas preguntas van sin él.
+- Un `data-greeting` del host sigue teniendo prioridad y se muestra como antes. Cada una de sus líneas es un bloque propio: Chrome no aplica `text-wrap: balance` a un bloque con saltos de línea forzados.

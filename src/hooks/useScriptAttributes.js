@@ -36,6 +36,7 @@ const DEFAULT_SETTINGS = {
   openOnLoad: "off", // or "on"
   supportEmail: null, // string of email for contact
   username: null, // The display or readable name set on a script
+  userName: null, // reader's full name, only for the greeting (never sent)
   defaultMessages: [], // list of strings for default messages.
 };
 
